@@ -1,0 +1,7 @@
+step,rows_before,rows_after,removed,why
+Duplicates (appid),5000,5000,0,same game twice
+Details missing/failed,5000,5000,0,delisted or region-locked
+Type != game,5000,5000,0,not a full game
+Unparseable release date,5000,5000,0,no usable date
+Paid game without USD price,5000,4995,5,not purchasable in US store
+No review totals,4995,4993,2,cannot compute target

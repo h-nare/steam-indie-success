@@ -1,0 +1,14 @@
+# Python / Jupyter
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Raw Steam responses: about 11,500 small JSON files (notebook 01 recreates them)
+data/raw/search_pages/
+data/raw/details/
+data/raw/reviews/
+data/raw/*.html

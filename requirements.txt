@@ -1,0 +1,11 @@
+jupyter
+requests
+beautifulsoup4
+selenium
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+joblib
+gradio
