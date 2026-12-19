@@ -1,4 +1,4 @@
-# 🎮 Predicting Indie Game Success on Steam
+# Predicting Indie Game Success on Steam
 
 **Can we predict, using only information available on launch day, whether an indie game on Steam will become successful?**
 
@@ -41,12 +41,12 @@ All data comes from public Steam pages and endpoints and was collected in Decemb
 | # | Source | Method | What it gives |
 |---|---|---|---|
 | 1 | Store search page | **Selenium** | Proof that the page is dynamic: rows are added by JavaScript while scrolling |
-| 2 | Hidden search endpoint `/search/results/`, found with the browser's DevTools | `requests` + BeautifulSoup | Index of **75,600 indie games** (1,513 pages): ID, title, release date, price, tags, developer |
+| 2 | Hidden search endpoint `/search/results/`, found with the browser's DevTools | `requests` + BeautifulSoup | Index of **75,600 indie games** (1,511 of 1,513 pages downloaded; 75,498 unique games): ID, title, release date, price, tags, developer |
 | 3 | `api/appdetails` | `requests` (JSON) | Launch-day features: price, languages, platforms, genres, categories, media, descriptions |
 | 4 | `IUserReviewsService/GetAppReviews` | `requests` (JSON) | Review totals, used for the target |
 
-- **Sample:** 5,000 games released between January 2020 and June 2025 (random seed 42), so every game had at least 18 months to collect reviews.
-- **After cleaning:** **4,993 games**, of which **17.6 %** are successful.
+- **Sample:** 5,000 of the 31,070 games released between January 2020 and June 2025 (random seed 42), so every game had at least 18 months to collect reviews. The sample's share of each release year matches the full window within 1 percentage point.
+- **After cleaning:** **4,993 games** (5 paid games without a US price and 2 without review totals removed), of which **880 (17.6 %)** are successful.
 
 ## 3. Method
 
@@ -69,7 +69,7 @@ Selenium proof → endpoint scraping → cleaning → EDA → feature engineerin
 
 - **Preprocessing pipeline:** median imputation and standard scaling for numeric features, missing values set to 0 for binary features. These steps are learned on training data only.
 - **Class imbalance:** `class_weight="balanced"` where the model supports it, plus a decision threshold tuned on validation.
-- **Tuning:** grid search on the random forest (8 settings), 4-fold `TimeSeriesSplit`, scored by PR-AUC. Best: unlimited depth, minimum leaf 20, 200 trees; CV PR-AUC 0.432.
+- **Tuning:** grid search on the random forest (8 settings), 4-fold `TimeSeriesSplit`, scored by PR-AUC. Best: maximum depth 8, minimum leaf 5, 400 trees; CV PR-AUC 0.435.
 
 ## 4. Results
 
@@ -77,17 +77,17 @@ Selenium proof → endpoint scraping → cleaning → EDA → feature engineerin
 
 | Model | PR-AUC | ROC-AUC | F1 | Train–valid gap | Fit time (s) |
 |---|---|---|---|---|---|
-| Neural network (MLP) | **0.405** | 0.764 | 0.239 | 0.106 | 0.54 |
-| Random forest (tuned) | 0.388 | 0.766 | 0.427 | 0.088 | 0.22 |
-| **Logistic regression** | 0.380 | 0.751 | **0.452** | **0.043** | 0.03 |
-| Naive Bayes | 0.337 | 0.708 | 0.345 | 0.027 | 0.01 |
-| k-NN (k = 25) | 0.300 | 0.692 | 0.044 | 0.092 | 0.01 |
-| Decision tree | 0.299 | 0.718 | 0.410 | 0.090 | 0.02 |
+| Neural network (MLP) | **0.405** | 0.764 | 0.239 | 0.106 | 2.02 |
+| Random forest (tuned) | 0.390 | 0.771 | 0.406 | 0.135 | 1.50 |
+| **Logistic regression** | 0.380 | 0.751 | **0.452** | **0.043** | 0.09 |
+| Naive Bayes | 0.337 | 0.708 | 0.345 | 0.027 | 0.03 |
+| k-NN (k = 25) | 0.300 | 0.692 | 0.044 | 0.092 | 0.02 |
+| Decision tree | 0.298 | 0.718 | 0.410 | 0.090 | 0.04 |
 | *Random guessing* | *0.159* | *0.500* | – | – | – |
 
 ![Model comparison](figures/model_comparison.png)
 
-**Selected model: logistic regression.** Its validation PR-AUC is close to the neural network's (0.380 vs 0.405), a small difference for a validation set with 87 successful games. It overfits less than half as much (0.043 vs 0.106), trains in 0.03 s and is directly interpretable. The choice was made on validation only.
+**Selected model: logistic regression.** Its validation PR-AUC is close to the neural network's (0.380 vs 0.405), a small difference for a validation set with 87 successful games. It overfits less than half as much (0.043 vs 0.106), trains in under 0.1 s and is directly interpretable. The choice was made on validation only; the F1-optimal threshold on validation was 0.50.
 
 ### Final test (evaluated once)
 
@@ -99,7 +99,7 @@ Selenium proof → endpoint scraping → cleaning → EDA → feature engineerin
 | Precision | 0.322 | – |
 | F1 | 0.452 | – |
 
-The model ranks successful games almost **3× better than chance** and finds about **three out of four** of them.
+The model ranks successful games almost **3× better than chance**. Of the 216 successful test games it found **163** (three out of four); of the 506 games it flagged, 163 were successful, about twice the base rate.
 
 ![Test evaluation](figures/final_test_evaluation.png)
 
@@ -110,6 +110,9 @@ The model ranks successful games almost **3× better than chance** and finds abo
 - **Languages:** the success rate rises steadily from 11 % (1 language) to 36 % (11+ languages).
 - **Price:** games under $5 succeed least (about 10 %); $10–20 games succeed most (about 34 %); free games do well (about 28 %).
 - **Experience:** first games succeed 14 % of the time, while developers with 1–5 earlier games succeed about 33 % of the time.
+- **Genres:** Free to Play games succeed most often (29 %); Early Access (11 %) and Massively Multiplayer (10 %) least.
+- **Platforms:** self-published games succeed 14 % of the time without a macOS version and 27 % with one.
+- **Most important features for the model** (permutation importance on test): free-to-play, number of languages, price, Steam Cloud, Steam Achievements, fully voiced languages, macOS version.
 - **Direction of effects** (logistic regression coefficients):
   - Free-to-play, Steam Achievements, Steam Cloud, Mac support and online PvP raise the odds.
   - **In-app purchases** lower them the most, followed by Early Access, MMO and crowded genres such as 3D action-adventure.
