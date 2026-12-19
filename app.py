@@ -21,7 +21,7 @@ import pandas as pd
 MODEL_DIR = Path("model")
 FIG_DIR = Path("figures")
 DATA_DIR = Path("data")
-REPO_URL = "https://github.com/h-nare/steam-indie-success"   # change if your repository has another name
+REPO_URL = "https://github.com/h-nare/steam-indie-success.git"
 
 model = joblib.load(MODEL_DIR / "final_model.joblib")
 meta = json.loads((MODEL_DIR / "model_meta.json").read_text(encoding="utf-8"))
