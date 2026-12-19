@@ -6,6 +6,7 @@ Run from the project folder (after notebook 03 has saved the model):
 then open the local address it prints (usually http://127.0.0.1:7860).
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -197,4 +198,7 @@ with gr.Blocks(title="Indie Game Success Predictor") as demo:
             "launch-day information was collected later; reviews are a proxy for sales.")
 
 if __name__ == "__main__":
-    demo.launch(share="google.colab" in sys.modules)   # public link when run in Google Colab
+    if "PORT" in os.environ:                          # on a hosting service such as Render
+        demo.launch(server_name="0.0.0.0", server_port=int(os.environ["PORT"]))
+    else:                                             # on your computer, or in Colab with a public link
+        demo.launch(share="google.colab" in sys.modules)
