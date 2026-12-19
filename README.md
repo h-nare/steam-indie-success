@@ -7,8 +7,8 @@ Data scraped from Steam's dynamic store, six classification models compared, and
 
 | | |
 |---|---|
-| **Live demo** | `[add your Hugging Face Space link]` |
-| **Project folder (Google Drive)** | `[add your Drive link]` |
+| **Live demo** | `https://steam-indie-success.onrender.com/?__theme=light` |
+| **Project folder (Google Drive)** | `https://drive.google.com/drive/folders/1SNlHTyhTGigdWgPnjTCQ2X8XktO259Aa?usp=drive_link` |
 | **Best model** | Logistic regression: test **PR-AUC 0.483** (random guessing 0.170), ROC-AUC 0.793 |
 
 ---
