@@ -190,6 +190,6 @@ Upload the folder to **My Drive** as `final_project`, open a notebook with Colab
 ---
 
 **Author:** `Nare Hakobyan`,
-**Supervisors:** "Varazdat Avetisyan", "Varujan Bagdasaryan"
+**Supervisors:** `PhD Varazdat Avetisyan, PhD Varuzhan Baghdasaryan`
 French University in Armenia, 2026
 **Tools:** Python, Selenium, requests, BeautifulSoup, pandas, scikit-learn, matplotlib, seaborn, Gradio
